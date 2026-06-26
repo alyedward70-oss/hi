@@ -1,0 +1,43 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django Server",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver",
+                "8000"
+            ],
+            "django": true,
+            "justMyCode": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "fitness_tracker.settings.development"
+            },
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Django Shell",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "shell"
+            ],
+            "django": true,
+            "justMyCode": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "fitness_tracker.settings.development"
+            },
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Create Superuser",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/create_superuser.py",
+            "console": "integratedTerminal"
+        }
+    ]
+}

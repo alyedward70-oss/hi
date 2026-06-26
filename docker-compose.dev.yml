@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: fitness_mysql_dev
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: fitness_tracker_dev
+      MYSQL_USER: fitness_user
+      MYSQL_PASSWORD: fitness_password
+    volumes:
+      - mysql_dev_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - fitness_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: fitness_redis_dev
+    command: redis-server
+    ports:
+      - "6379:6379"
+    networks:
+      - fitness_network
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fitness_web_dev
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    networks:
+      - fitness_network
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fitness_celery_worker_dev
+    command: celery -A fitness_tracker worker -l info
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - fitness_network
+
+volumes:
+  mysql_dev_data:
+  static_volume:
+  media_volume:
+
+networks:
+  fitness_network:
+    driver: bridge
