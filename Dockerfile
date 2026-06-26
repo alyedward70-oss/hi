@@ -33,7 +33,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # Install runtime dependencies
 RUN apt-get update && apt-get install -y \
-    libmysqlclient21 \
+    libmariadb3 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -65,16 +65,16 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
 EXPOSE 8000
 
 # Run gunicorn
-CMD ["gunicorn", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "4", \
-     "--worker-class", "gevent", \
-     "--worker-connections", "1000", \
-     "--timeout", "120", \
-     "--keepalive", "5", \
-     "--max-requests", "1000", \
-     "--max-requests-jitter", "100", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-", \
-     "--log-level", "info", \
-     "fitness_tracker.wsgi:application"]
+CMD gunicorn \
+     --bind 0.0.0.0:${PORT:-8000} \
+     --workers 4 \
+     --worker-class gevent \
+     --worker-connections 1000 \
+     --timeout 120 \
+     --keepalive 5 \
+     --max-requests 1000 \
+     --max-requests-jitter 100 \
+     --access-logfile - \
+     --error-logfile - \
+     --log-level info \
+     fitness_tracker.wsgi:application
